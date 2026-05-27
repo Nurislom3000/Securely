@@ -1,35 +1,59 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { tabs } from '@/assets/constants/data'
+import { colors, components } from '@/assets/constants/theme'
+import clsx from 'clsx'
+import { Tabs } from 'expo-router'
+import React from 'react'
+import { Image, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+const tabBar = components.tabBar
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const TabsLayout = () => {
+	const insets = useSafeAreaInsets()
 
-  return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
-  );
+	const TabIcon = ({ focused, icon }: TabIconProps) => (
+		<View className='tabs-icon'>
+			<View className={clsx('tabs-pill', focused && 'tabs-active')}>
+				<Image source={icon} className='tabs-glyph' />
+			</View>
+		</View>
+	)
+	return (
+		<Tabs
+			screenOptions={{
+				headerShown: false,
+				tabBarShowLabel: false,
+				tabBarStyle: {
+					position: 'absolute',
+					bottom: Math.max(tabBar.horizontalInset, insets.bottom),
+					marginHorizontal: tabBar.horizontalInset,
+					borderRadius: tabBar.radius,
+					height: tabBar.height,
+					backgroundColor: colors.primary,
+					paddingBottom: 0,
+				},
+
+				tabBarItemStyle: {
+					flexDirection: 'row',
+					alignItems: 'center',
+				},
+			}}
+		>
+			{tabs.map(tab => (
+				<Tabs.Screen
+					key={tab.name}
+					name={tab.name}
+					options={{
+						title: tab.title,
+						tabBarIcon: ({ focused }) => (
+							<TabIcon focused={focused} icon={tab.icon} />
+						),
+					}}
+				/>
+			))}
+			<Tabs.Screen name='subscriptions/[id]' options={{ href: null }} />
+		</Tabs>
+	)
 }
+
+export default TabsLayout
